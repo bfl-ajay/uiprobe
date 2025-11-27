@@ -1,0 +1,41 @@
+version: '3.8'
+
+# Alternative docker-compose for HuggingFace Transformers
+# Use this if you prefer HuggingFace over Ollama
+# Run with: docker-compose -f docker-compose.huggingface.yml up
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.huggingface
+    container_name: ai-ui-tester-app-hf
+    volumes:
+      - ./repositories:/app/repositories
+      - ./reports:/app/reports
+      - ./screenshots:/app/screenshots
+      - ./videos:/app/videos
+      - ./config.yaml:/app/config.yaml:ro
+      - hf-models:/app/models
+    environment:
+      - TRANSFORMERS_CACHE=/app/models
+    networks:
+      - ai-testing-network
+    restart: unless-stopped
+    # For GPU support, uncomment:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  hf-models:
+    driver: local
+
+networks:
+  ai-testing-network:
+    driver: bridge
+

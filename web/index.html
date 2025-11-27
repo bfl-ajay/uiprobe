@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UIProbe - AI-Powered UI Testing</title>
+    <link rel="stylesheet" href="/uiprobe/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Set base path for API calls - detect from current path
+        (function() {
+            const path = window.location.pathname;
+            if (path.includes('/uiprobe')) {
+                window.BASE_PATH = '/uiprobe';
+            } else {
+                window.BASE_PATH = '';
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">🚀 UIProbe</h1>
+                <p class="tagline">AI-Powered UI Testing Automation</p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-card mini">
+                    <div class="stat-label">Active Tests</div>
+                    <div class="stat-value" id="active-tests">0</div>
+                </div>
+                <div class="stat-card mini">
+                    <div class="stat-label">Total Sessions</div>
+                    <div class="stat-value" id="total-sessions">0</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section class="dashboard-section">
+                <h2 class="section-title">📊 System Dashboard</h2>
+                <div class="dashboard-grid">
+                    <!-- CPU Usage -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">⚡</span>
+                            <span class="metric-title">CPU Usage</span>
+                        </div>
+                        <div class="metric-value" id="cpu-value">0%</div>
+                        <div class="metric-chart">
+                            <canvas id="cpu-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Memory Usage -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">💾</span>
+                            <span class="metric-title">Memory Usage</span>
+                        </div>
+                        <div class="metric-value" id="memory-value">0%</div>
+                        <div class="metric-chart">
+                            <canvas id="memory-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Disk Usage -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">💿</span>
+                            <span class="metric-title">Disk Usage</span>
+                        </div>
+                        <div class="metric-value" id="disk-value">0%</div>
+                        <div class="metric-chart">
+                            <canvas id="disk-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- AI Model Status -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">🤖</span>
+                            <span class="metric-title">AI Model Status</span>
+                        </div>
+                        <div class="metric-status" id="model-status">
+                            <span class="status-indicator active" id="model-indicator"></span>
+                            <span id="model-text">Inbuilt Solution</span>
+                        </div>
+                        <div class="model-info" id="model-info">
+                            <div>Type: Inbuilt AI</div>
+                            <div>Status: Active</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Test Configuration -->
+            <section class="test-section">
+                <h2 class="section-title">🧪 Start New Test</h2>
+                <div class="test-form-card">
+                    <form id="test-form">
+                        <div class="form-group">
+                            <label for="repo-url">Repository URL</label>
+                            <input type="url" id="repo-url" name="repo_url" 
+                                   placeholder="https://github.com/user/repo.git" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="base-url">Base URL to Test</label>
+                            <input type="url" id="base-url" name="base_url" 
+                                   placeholder="http://localhost:8000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="branch">Branch (Optional)</label>
+                            <input type="text" id="branch" name="branch" 
+                                   placeholder="main, develop, etc.">
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="start-test-btn">
+                            <span class="btn-icon">▶️</span>
+                            Start Test
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="progress-section" id="progress-section" style="display: none;">
+                <h2 class="section-title">📈 Test Progress</h2>
+                <div class="progress-card">
+                    <div class="progress-header">
+                        <div class="progress-info">
+                            <h3 id="progress-step-name">Initializing...</h3>
+                            <p id="progress-message">Preparing test environment...</p>
+                        </div>
+                        <div class="progress-percentage" id="progress-percentage">0%</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <div class="progress-steps">
+                        <div class="step" id="step-1">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Clone Repository</div>
+                        </div>
+                        <div class="step" id="step-2">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Scan Codebase</div>
+                        </div>
+                        <div class="step" id="step-3">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Test UI</div>
+                        </div>
+                        <div class="step" id="step-4">
+                            <div class="step-number">4</div>
+                            <div class="step-label">AI Analysis</div>
+                        </div>
+                        <div class="step" id="step-5">
+                            <div class="step-number">5</div>
+                            <div class="step-label">Generate Reports</div>
+                        </div>
+                    </div>
+                    <div class="progress-details" id="progress-details"></div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="results-section" style="display: none;">
+                <h2 class="section-title">📊 Test Results</h2>
+                <div class="results-card">
+                    <div class="results-summary">
+                        <div class="result-stat">
+                            <div class="result-icon">📊</div>
+                            <div class="result-info">
+                                <div class="result-label">Health Score</div>
+                                <div class="result-value" id="health-score">-</div>
+                            </div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-icon">🐛</div>
+                            <div class="result-info">
+                                <div class="result-label">Bugs</div>
+                                <div class="result-value" id="bugs-count">-</div>
+                            </div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-icon">❌</div>
+                            <div class="result-info">
+                                <div class="result-label">Errors</div>
+                                <div class="result-value" id="errors-count">-</div>
+                            </div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-icon">💡</div>
+                            <div class="result-info">
+                                <div class="result-label">Suggestions</div>
+                                <div class="result-value" id="suggestions-count">-</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="results-actions">
+                        <button class="btn btn-secondary" id="view-reports-btn">View Reports</button>
+                        <button class="btn btn-secondary" id="new-test-btn">New Test</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Sessions -->
+            <section class="sessions-section">
+                <h2 class="section-title">📋 Recent Test Sessions</h2>
+                <div class="sessions-list" id="sessions-list">
+                    <div class="empty-state">No test sessions yet. Start a test to see results here.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
+

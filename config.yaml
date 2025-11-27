@@ -1,0 +1,75 @@
+# AI UI Testing Automation System Configuration
+
+# Git Repository Settings
+git:
+  clone_directory: "./repositories"
+  timeout: 300  # seconds
+  depth: 1  # shallow clone for faster operations
+
+# AI Provider Settings
+ai:
+  provider: "huggingface"  # Options: huggingface, openai (for backward compatibility)
+  model: "deepseek-ai/deepseek-coder-6.7b-instruct"  # HuggingFace model name
+  temperature: 0.3
+  max_tokens: 4000
+  # For OpenAI (if using cloud API instead of local)
+  api_key_env: "OPENAI_API_KEY"
+
+# Testing Settings
+testing:
+  browser: "chromium"  # Options: chromium, firefox, webkit
+  headless: true
+  timeout: 30000  # milliseconds
+  screenshot: true
+  video: false
+  wait_for_network_idle: true
+  viewport:
+    width: 1920
+    height: 1080
+
+# Code Analysis Settings
+analysis:
+  languages: ["python", "javascript", "typescript", "html", "css"]
+  frameworks: ["flask", "django", "react", "vue", "angular", "fastapi"]
+  scan_depth: 5  # directory depth to scan
+  exclude_patterns:
+    - "**/node_modules/**"
+    - "**/venv/**"
+    - "**/.git/**"
+    - "**/__pycache__/**"
+    - "**/dist/**"
+    - "**/build/**"
+
+# Report Settings
+reports:
+  output_directory: "./reports"
+  format: ["html", "json"]  # Options: html, json, pdf
+  include_screenshots: true
+  include_code_snippets: true
+  severity_levels:
+    - "critical"
+    - "high"
+    - "medium"
+    - "low"
+    - "info"
+
+# Classification Settings
+classification:
+  categories:
+    bugs:
+      - "functional_errors"
+      - "ui_rendering_issues"
+      - "accessibility_violations"
+      - "performance_issues"
+    errors:
+      - "javascript_errors"
+      - "console_errors"
+      - "network_errors"
+      - "runtime_errors"
+    suggestions:
+      - "code_improvements"
+      - "ui_ux_enhancements"
+      - "security_recommendations"
+      - "performance_optimizations"
+      - "accessibility_improvements"
+

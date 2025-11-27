@@ -1,0 +1,124 @@
+# uiprobe-dev.yaml
+
+# NOTE: Before deploying, ensure:
+# Replace #{Build.BuildNumber}# with actual image tag (e.g., "1.0.123")
+
+# Persistent Volume Claims for storage
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uiprobe-model-cache-pvc
+  namespace: portals-nginx
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uiprobe-reports-pvc
+  namespace: portals-nginx
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uiprobe-repositories-pvc
+  namespace: portals-nginx
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+
+# UIProbe Deployment
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: uiprobe
+  namespace: portals-nginx
+  labels:
+    app: uiprobe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: uiprobe
+  template:
+    metadata:
+      labels:
+        app: uiprobe
+    spec:
+      containers:
+      - name: uiprobe
+        image: bflsuperappacr.azurecr.io/hoz-pyt-linguaguard-360:#{Build.BuildNumber}#
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: PYTHONPATH
+          value: "/app"
+        volumeMounts:
+        - name: model-cache
+          mountPath: /app/models
+        - name: reports
+          mountPath: /app/reports
+        - name: repositories
+          mountPath: /app/repositories
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+          limits:
+            cpu: 1000m
+            memory: 4Gi
+      volumes:
+      - name: model-cache
+        persistentVolumeClaim:
+          claimName: uiprobe-model-cache-pvc
+      - name: reports
+        persistentVolumeClaim:
+          claimName: uiprobe-reports-pvc
+      - name: repositories
+        persistentVolumeClaim:
+          claimName: uiprobe-repositories-pvc
+      restartPolicy: Always
+
+---
+
+# UIProbe Service
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: uiprobe-svc
+  namespace: portals-nginx
+spec:
+  selector:
+    app: uiprobe
+  type: LoadBalancer
+  ports:
+  - protocol: TCP
+    port: 8000
+    targetPort: 8000
+    name: http
+

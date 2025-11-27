@@ -1,0 +1,40 @@
+# Dockerfile for HuggingFace Transformers deployment
+# Use this if you prefer HuggingFace over Ollama
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install PyTorch (CPU version - change for GPU)
+RUN pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+# Copy requirements
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Install Playwright
+RUN playwright install chromium
+RUN playwright install-deps chromium
+
+# Copy application
+COPY . .
+
+# Create directories
+RUN mkdir -p /app/repositories /app/reports /app/screenshots /app/models
+
+# Set environment
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app
+ENV TRANSFORMERS_CACHE=/app/models
+
+# Pre-download model (optional - comment out if you want lazy loading)
+# RUN python -c "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('deepseek-ai/deepseek-coder-6.7b-instruct')"
+
+CMD ["python", "main.py", "--help"]
+

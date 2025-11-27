@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # Ollama Service - Local AI Model Server
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-ui-tester-ollama
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ai-testing-network
+
+  # Main Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-ui-tester-app
+    volumes:
+      - ./repositories:/app/repositories
+      - ./reports:/app/reports
+      - ./screenshots:/app/screenshots
+      - ./videos:/app/videos
+      - ./config.yaml:/app/config.yaml:ro
+      - ./.env:/app/.env:ro
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+    networks:
+      - ai-testing-network
+    restart: unless-stopped
+    # Override command when running
+    # docker-compose run app python main.py --repo <URL> --base-url <URL>
+
+  # Optional: HuggingFace Model Service (alternative to Ollama)
+  # Uncomment if you want to use HuggingFace instead of Ollama
+  # huggingface-service:
+  #   image: huggingface/transformers-pytorch-gpu:latest
+  #   container_name: ai-ui-tester-hf
+  #   volumes:
+  #     - hf-models:/root/.cache/huggingface
+  #   ports:
+  #     - "8001:8000"
+  #   environment:
+  #     - MODEL_NAME=deepseek-ai/deepseek-coder-6.7b-instruct
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
+  #   networks:
+  #     - ai-testing-network
+
+volumes:
+  ollama-data:
+    driver: local
+  # hf-models:
+  #   driver: local
+
+networks:
+  ai-testing-network:
+    driver: bridge
+

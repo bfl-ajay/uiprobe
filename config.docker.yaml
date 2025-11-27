@@ -1,0 +1,75 @@
+# Docker-specific configuration
+# This config is optimized for Docker deployment
+
+# Git Repository Settings
+git:
+  clone_directory: "/app/repositories"
+  timeout: 300
+  depth: 1
+
+# AI Provider Settings - Docker Configuration
+ai:
+  provider: "ollama"  # Use ollama service from docker-compose
+  model: "deepseek-coder:6.7b"  # Pull this model in Ollama container
+  base_url: "http://ollama:11434"  # Internal Docker network address
+  temperature: 0.3
+  max_tokens: 4000
+
+# Testing Settings
+testing:
+  browser: "chromium"
+  headless: true
+  timeout: 30000
+  screenshot: true
+  video: false
+  wait_for_network_idle: true
+  viewport:
+    width: 1920
+    height: 1080
+
+# Code Analysis Settings
+analysis:
+  languages: ["python", "javascript", "typescript", "html", "css"]
+  frameworks: ["flask", "django", "react", "vue", "angular", "fastapi"]
+  scan_depth: 5
+  exclude_patterns:
+    - "**/node_modules/**"
+    - "**/venv/**"
+    - "**/.git/**"
+    - "**/__pycache__/**"
+    - "**/dist/**"
+    - "**/build/**"
+
+# Report Settings
+reports:
+  output_directory: "/app/reports"
+  format: ["html", "json"]
+  include_screenshots: true
+  include_code_snippets: true
+  severity_levels:
+    - "critical"
+    - "high"
+    - "medium"
+    - "low"
+    - "info"
+
+# Classification Settings
+classification:
+  categories:
+    bugs:
+      - "functional_errors"
+      - "ui_rendering_issues"
+      - "accessibility_violations"
+      - "performance_issues"
+    errors:
+      - "javascript_errors"
+      - "console_errors"
+      - "network_errors"
+      - "runtime_errors"
+    suggestions:
+      - "code_improvements"
+      - "ui_ux_enhancements"
+      - "security_recommendations"
+      - "performance_optimizations"
+      - "accessibility_improvements"
+
